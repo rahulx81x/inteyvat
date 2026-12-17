@@ -73,8 +73,10 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
   const [exportError, setExportError] = useState<string | null>(null);
 
   const previewWrapperRef = useRef<HTMLDivElement>(null);
+  const previewSheetWrapperRef = useRef<HTMLDivElement>(null);
   const exportRef = useRef<HTMLDivElement>(null);
   const [previewWidth, setPreviewWidth] = useState(720);
+  const [measuredSheetHeight, setMeasuredSheetHeight] = useState<number | null>(null);
 
   // Initialize selection and PNG theme whenever modal opens
   useEffect(() => {
@@ -152,8 +154,33 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
   }, [selectedIds, buildById, getHighlightedProps, getSplashPosition]);
 
   const canvasSize = getLandscapeCanvasSize(Math.max(1, selectedEntries.length));
+
+  // Track rendered sheet height so expanded multi-character layouts are never clipped in preview
+  useEffect(() => {
+    const el = previewSheetWrapperRef.current;
+    if (!isOpen || !el || selectedEntries.length === 0) {
+      setMeasuredSheetHeight(null);
+      return;
+    }
+    const updateSheetHeight = () => {
+      const h = Math.ceil(el.offsetHeight);
+      if (h > 0) {
+        setMeasuredSheetHeight(h);
+      }
+    };
+    updateSheetHeight();
+
+    const observer = new ResizeObserver(updateSheetHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isOpen, selectedEntries, detailsReadyTick, showPlayerInfo, hideUid, pngTheme, canvasSize.width]);
+
+  const effectiveCanvasHeight = Math.max(
+    canvasSize.height,
+    measuredSheetHeight ?? canvasSize.height
+  );
   const scale = previewWidth / canvasSize.width;
-  const scaledHeight = Math.round(canvasSize.height * scale);
+  const scaledHeight = Math.round(effectiveCanvasHeight * scale);
 
   useEffect(() => {
     if (!exporting || !isOpen) return;
@@ -515,7 +542,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                 Live Landscape Preview
               </span>
               <span className="whitespace-nowrap font-mono text-[11px] text-[#a8a095] light:text-[#6b6459]">
-                Output: {Math.round(canvasSize.width * 1.5)} × {Math.round(canvasSize.height * 1.5)} px
+                Output: {Math.round(canvasSize.width * 1.5)} × {Math.round(effectiveCanvasHeight * 1.5)} px
               </span>
             </div>
 
@@ -530,9 +557,10 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                 </div>
               ) : (
                 <div
+                  ref={previewSheetWrapperRef}
                   style={{
                     width: `${canvasSize.width}px`,
-                    height: `${canvasSize.height}px`,
+                    minHeight: `${canvasSize.height}px`,
                     transform: `scale(${scale})`,
                     transformOrigin: 'top left',
                   }}

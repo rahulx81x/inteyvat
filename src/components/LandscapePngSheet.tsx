@@ -82,7 +82,7 @@ export const LandscapePngSheet = React.forwardRef<HTMLDivElement, LandscapePngSh
         ref={ref}
         style={{
           width: `${width}px`,
-          height: `${height}px`,
+          minHeight: `${height}px`,
           WebkitTextSizeAdjust: '100%',
           textSizeAdjust: '100%',
         }}
@@ -169,7 +169,7 @@ export const LandscapePngSheet = React.forwardRef<HTMLDivElement, LandscapePngSh
         </header>
 
         {/* Main Landscape Canvas Content */}
-        <div className="relative z-10 min-h-0 flex-1 p-4">
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col p-4">
           {count === 1 && clampedEntries[0] && (
             <SingleBuildLandscapePanel
               entry={clampedEntries[0]}
@@ -178,7 +178,7 @@ export const LandscapePngSheet = React.forwardRef<HTMLDivElement, LandscapePngSh
           )}
 
           {count === 2 && (
-            <div className="grid h-full grid-cols-2 gap-4">
+            <div className="grid min-h-full flex-1 grid-cols-2 gap-4">
               {clampedEntries.map((entry) => (
                 <DualBuildLandscapePanel
                   key={entry.build.avatarId}
@@ -190,7 +190,7 @@ export const LandscapePngSheet = React.forwardRef<HTMLDivElement, LandscapePngSh
           )}
 
           {count === 3 && (
-            <div className="grid h-full grid-cols-3 gap-3.5">
+            <div className="grid min-h-full flex-1 grid-cols-3 gap-3.5">
               {clampedEntries.map((entry) => (
                 <ColumnBuildLandscapePanel
                   key={entry.build.avatarId}
@@ -203,7 +203,7 @@ export const LandscapePngSheet = React.forwardRef<HTMLDivElement, LandscapePngSh
           )}
 
           {count >= 4 && (
-            <div className="grid h-full grid-cols-2 grid-rows-2 gap-3.5">
+            <div className="grid min-h-full flex-1 grid-cols-2 auto-rows-[1fr] gap-3.5">
               {clampedEntries.map((entry) => (
                 <QuadBuildLandscapePanel
                   key={entry.build.avatarId}
@@ -248,7 +248,7 @@ const SingleBuildLandscapePanel: React.FC<{
     useResolvedBuildMetrics(entry);
 
   return (
-    <div className="grid h-full grid-cols-[minmax(0,30fr)_minmax(0,30fr)_minmax(0,44fr)] gap-3">
+    <div className="grid min-h-full flex-1 grid-cols-[minmax(0,30fr)_minmax(0,30fr)_minmax(0,44fr)] gap-3">
       {/* LEFT: Full-Bleed Splash Art Fading Behind Character Meta & Talents */}
       <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[#d3bc8e]/16 bg-[#0b0e18] p-3.5 light:border-[#a6844a]/25 light:bg-[#f3eee4]">
         <div
@@ -377,7 +377,7 @@ const SingleBuildLandscapePanel: React.FC<{
       </div>
 
       {/* RIGHT: 5 Artifacts */}
-      <div className="flex h-full min-h-0 flex-col gap-2">
+      <div className="flex min-h-full flex-col gap-2">
         {build.artifacts.length === 0 ? (
           <EmptyArtifactsBox />
         ) : (
@@ -398,7 +398,7 @@ const SingleBuildLandscapePanel: React.FC<{
 };
 
 /* ============================================================================
- * 2-CHARACTER LANDSCAPE PANEL (1320 x 960 canvas -> 2 vertical cards)
+ * 2-CHARACTER LANDSCAPE PANEL (1480 x 1140 canvas -> 2 vertical cards)
  * ========================================================================== */
 const DualBuildLandscapePanel: React.FC<{
   entry: LandscapeBuildEntry;
@@ -449,8 +449,8 @@ const DualBuildLandscapePanel: React.FC<{
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#0b0e18]/95 via-[#0b0e18]/65 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/75" />
 
           <div className="relative z-20 flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span
                   className={`whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-semibold ${elStyle.badge}`}
                 >
@@ -462,8 +462,13 @@ const DualBuildLandscapePanel: React.FC<{
                 <span className="whitespace-nowrap text-[11px] font-medium text-[#ded5c4] tabular-nums light:text-[#5c5549]">
                   Lv.{build.level}
                 </span>
+                {build.source === 'archive' && (
+                  <span className="rounded border border-[#a27bd6]/35 bg-[#a27bd6]/18 px-1.5 py-0.5 text-[9px] font-semibold text-[#dfcaf9] light:border-[#8e63c7]/40 light:bg-[#efe6fa] light:text-[#5b3191]">
+                    Arch
+                  </span>
+                )}
               </div>
-              <h3 className="mt-1 truncate text-lg font-extrabold leading-tight text-[#f8f3e8] light:text-[#2d3345]">
+              <h3 className="mt-1 text-lg font-extrabold leading-tight text-[#f8f3e8] light:text-[#2d3345]">
                 {build.name}
               </h3>
             </div>
@@ -514,7 +519,7 @@ const DualBuildLandscapePanel: React.FC<{
       </div>
 
       {/* Bottom Section: Full-Width 5 Artifacts */}
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-1.5">
+      <div className="relative z-10 flex flex-1 flex-col gap-1.5">
         {build.artifacts.length === 0 ? (
           <EmptyArtifactsBox />
         ) : (
@@ -535,7 +540,7 @@ const DualBuildLandscapePanel: React.FC<{
 };
 
 /* ============================================================================
- * 4-CHARACTER LANDSCAPE 2x2 QUAD PANEL (1660 x 1160 canvas -> 4 quadrants)
+ * 4-CHARACTER LANDSCAPE 2x2 QUAD PANEL (1880 x 1420 canvas -> 4 quadrants)
  * ========================================================================== */
 const QuadBuildLandscapePanel: React.FC<{
   entry: LandscapeBuildEntry;
@@ -566,8 +571,8 @@ const QuadBuildLandscapePanel: React.FC<{
       </div>
 
       {/* Left Subcolumn: Full-Bleed Splash Hero + CV/RV + Sets + Weapon + Compact Talents */}
-      <div className="relative z-10 col-span-5 flex h-full min-h-0 flex-col gap-1.5">
-        <div className="relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden rounded-xl border border-[#d3bc8e]/16 bg-[#0b0e18] p-2.5 light:border-[#a6844a]/25 light:bg-[#f3eee4]">
+      <div className="relative z-10 col-span-5 flex min-h-full flex-col gap-1.5">
+        <div className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-xl border border-[#d3bc8e]/16 bg-[#0b0e18] p-2.5 light:border-[#a6844a]/25 light:bg-[#f3eee4]">
           <div
             className="pointer-events-none absolute inset-0"
             style={{ background: elStyle.glow }}
@@ -582,15 +587,15 @@ const QuadBuildLandscapePanel: React.FC<{
               className="h-full w-full object-cover object-center drop-shadow-[0_10px_24px_rgba(0,0,0,0.85)] light:drop-shadow-[0_8px_16px_rgba(68,52,24,0.2)]"
             />
           </div>
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-[#0b0e18]/90 via-[#0b0e18]/45 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/60" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#0b0e18]/95 via-[#0b0e18]/70 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/80" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#0b0e18]/90 via-[#0b0e18]/45 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/60" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#0b0e18]/95 via-[#0b0e18]/70 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/80" />
 
           <div className="relative z-20 flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1">
-                <h3 className="truncate text-base font-extrabold leading-tight text-[#f8f3e8] light:text-[#2d3345]">
-                  {build.name}
-                </h3>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-base font-extrabold leading-tight text-[#f8f3e8] light:text-[#2d3345]">
+                {build.name}
+              </h3>
+              <div className="mt-1 flex flex-wrap items-center gap-1">
                 <span
                   className={`shrink-0 whitespace-nowrap rounded border px-1.5 py-0.5 text-[9px] font-bold ${elStyle.badge}`}
                 >
@@ -599,10 +604,15 @@ const QuadBuildLandscapePanel: React.FC<{
                 <span className="shrink-0 whitespace-nowrap rounded border border-[#d3bc8e]/22 bg-[#0b0e18]/85 px-1.5 py-0.5 text-[9px] font-bold text-[#f3ece0] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/92 light:text-[#2d3345]">
                   C{build.constellation}
                 </span>
+                <span className="whitespace-nowrap text-[11px] font-medium text-[#ded5c4] tabular-nums light:text-[#5c5549]">
+                  Lv.{build.level} / {build.maxLevel}
+                </span>
+                {build.source === 'archive' && (
+                  <span className="shrink-0 whitespace-nowrap rounded border border-[#a27bd6]/35 bg-[#a27bd6]/18 px-1.5 py-0.5 text-[9px] font-semibold text-[#dfcaf9] light:border-[#8e63c7]/40 light:bg-[#efe6fa] light:text-[#5b3191]">
+                    Arch
+                  </span>
+                )}
               </div>
-              <p className="mt-0.5 text-[11px] font-medium text-[#ded5c4] tabular-nums light:text-[#5c5549]">
-                Lv.{build.level} / {build.maxLevel}
-              </p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <div className="flex items-center gap-1 rounded-md border border-[#d3bc8e]/22 bg-[#0b0e18]/75 px-1.5 py-0.5 text-[10px] font-semibold text-[#f3e6cc] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/90 light:text-[#785414]">
@@ -624,18 +634,18 @@ const QuadBuildLandscapePanel: React.FC<{
               totalRv={totalRv}
               compact
             />
-            <div className="flex min-h-[24px] items-center gap-1 overflow-hidden">
+            <div className="flex min-h-[24px] flex-col gap-1">
               {build.setBonuses.length === 0 ? (
-                <span className="rounded-lg border border-[#d3bc8e]/14 bg-[#0b0e18]/75 px-2 py-0.5 text-[10px] text-[#9c9487] light:border-[#a6844a]/22 light:bg-[#fbf8f2]/85 light:text-[#6b6459]">
+                <span className="self-start rounded-lg border border-[#d3bc8e]/14 bg-[#0b0e18]/75 px-2 py-0.5 text-[10px] text-[#9c9487] light:border-[#a6844a]/22 light:bg-[#fbf8f2]/85 light:text-[#6b6459]">
                   No active set bonus
                 </span>
               ) : (
                 build.setBonuses.map((bonus) => (
                   <span
                     key={bonus.name}
-                    className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-lg border border-emerald-500/35 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 backdrop-blur-md light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800"
+                    className="flex items-center justify-between gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold leading-snug text-emerald-300 backdrop-blur-md light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800"
                   >
-                    <span className="truncate">{bonus.name}</span>
+                    <span className="min-w-0">{bonus.name}</span>
                     <span className="shrink-0 whitespace-nowrap font-mono text-[9.5px] text-emerald-200 light:text-emerald-800">
                       {bonus.activePieces}pc
                     </span>
@@ -676,7 +686,7 @@ const QuadBuildLandscapePanel: React.FC<{
                   <Crown className="absolute -top-1 -right-1 h-2.5 w-2.5 fill-[#f3ca7a] text-[#e2ad54]" />
                 )}
               </div>
-              <span className="truncate text-[9px] font-medium text-[#a8a095] light:text-[#6b6459]">
+              <span className="whitespace-nowrap text-[9.5px] font-medium text-[#a8a095] light:text-[#6b6459]">
                 {TALENT_LABELS[idx] ?? `T${idx + 1}`}
               </span>
               <span
@@ -692,10 +702,10 @@ const QuadBuildLandscapePanel: React.FC<{
       </div>
 
       {/* Right Subcolumn: Compact Stats Grid + 5 Artifacts */}
-      <div className="relative z-10 col-span-7 flex h-full min-h-0 flex-col gap-1.5">
+      <div className="relative z-10 col-span-7 flex min-h-full flex-col gap-1.5">
         <CompactStatsGrid build={build} elAccent={elStyle.text} dense />
 
-        <div className="flex min-h-0 flex-1 flex-col gap-1">
+        <div className="flex flex-1 flex-col gap-1">
           {build.artifacts.length === 0 ? (
             <EmptyArtifactsBox />
           ) : (
@@ -717,7 +727,7 @@ const QuadBuildLandscapePanel: React.FC<{
 };
 
 /* ============================================================================
- * 3- OR 4-CHARACTER LANDSCAPE COLUMN (1920 x 1080 canvas)
+ * 3-CHARACTER LANDSCAPE COLUMN (1560 x 1100 canvas)
  * ========================================================================== */
 const ColumnBuildLandscapePanel: React.FC<{
   entry: LandscapeBuildEntry;
@@ -751,7 +761,7 @@ const ColumnBuildLandscapePanel: React.FC<{
       {/* Top Hero Row: Portrait + Name/Talents/Weapon */}
       <div className="relative z-10 flex gap-2.5">
         <div
-          className={`relative shrink-0 overflow-hidden rounded-xl border border-[#d3bc8e]/16 bg-[#0b0e18]/85 light:border-[#a6844a]/25 light:bg-[#f3eee4] ${isThreeCol ? 'h-[152px] w-[144px]' : 'h-[142px] w-[122px]'
+          className={`relative shrink-0 self-stretch overflow-hidden rounded-xl border border-[#d3bc8e]/16 bg-[#0b0e18]/85 light:border-[#a6844a]/25 light:bg-[#f3eee4] ${isThreeCol ? 'min-h-[152px] w-[144px]' : 'min-h-[142px] w-[122px]'
             }`}
         >
           <div
@@ -836,7 +846,7 @@ const ColumnBuildLandscapePanel: React.FC<{
                     <Crown className="absolute -top-1 -right-1 h-2.5 w-2.5 fill-[#f3ca7a] text-[#e2ad54]" />
                   )}
                 </div>
-                <span className="truncate text-[9px] font-medium text-[#a8a095] light:text-[#6b6459]">
+                <span className="whitespace-nowrap text-[9.5px] font-medium text-[#a8a095] light:text-[#6b6459]">
                   {TALENT_LABELS[idx] ?? `T${idx + 1}`}
                 </span>
                 <span
@@ -867,17 +877,17 @@ const ColumnBuildLandscapePanel: React.FC<{
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[11px] font-bold text-[#f3ece0] light:text-[#2d3345]">
+                  <div className="text-[11px] font-bold leading-snug text-[#f3ece0] light:text-[#2d3345]">
                     {build.weapon.name}
                   </div>
-                  <div className="flex items-center gap-1.5 text-[10px] text-[#a8a095] tabular-nums light:text-[#6b6459]">
-                    <span>Lv.{build.weapon.level}</span>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-[#a8a095] tabular-nums light:text-[#6b6459]">
+                    <span className="whitespace-nowrap">Lv.{build.weapon.level}</span>
                     <span>·</span>
-                    <span>ATK {Math.round(build.weapon.baseAtk)}</span>
+                    <span className="whitespace-nowrap">ATK {Math.round(build.weapon.baseAtk)}</span>
                     {build.weapon.substatLabel && build.weapon.formattedSubstatValue && (
                       <>
                         <span>·</span>
-                        <span className="truncate text-[#8ee7ff] light:text-[#0c5d78]">
+                        <span className="whitespace-nowrap text-[#8ee7ff] light:text-[#0c5d78]">
                           {build.weapon.substatLabel} {build.weapon.formattedSubstatValue}
                         </span>
                       </>
@@ -921,19 +931,19 @@ const ColumnBuildLandscapePanel: React.FC<{
         </div>
 
         {/* Set Bonuses Inline */}
-        <div className="flex min-h-[26px] items-center gap-1.5 overflow-hidden">
+        <div className="flex min-h-[26px] flex-col gap-1">
           {build.setBonuses.length === 0 ? (
-            <span className="rounded-lg border border-[#d3bc8e]/14 bg-[#d3bc8e]/[0.04] px-2 py-1 text-[10px] text-[#9c9487] light:border-[#a6844a]/22 light:bg-[#fbf8f2]">
+            <span className="self-start rounded-lg border border-[#d3bc8e]/14 bg-[#d3bc8e]/[0.04] px-2 py-1 text-[10px] text-[#9c9487] light:border-[#a6844a]/22 light:bg-[#fbf8f2]">
               No active 2pc/4pc set bonus
             </span>
           ) : (
             build.setBonuses.map((bonus) => (
               <span
                 key={bonus.name}
-                className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-300 light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800"
+                className="flex items-center justify-between gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold leading-snug text-emerald-300 light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800"
               >
-                <span className="truncate">{bonus.name}</span>
-                <span className="shrink-0 font-mono text-[10px] text-emerald-200 light:text-emerald-800">
+                <span className="min-w-0">{bonus.name}</span>
+                <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-emerald-200 light:text-emerald-800">
                   {bonus.activePieces}pc
                 </span>
               </span>
@@ -948,7 +958,7 @@ const ColumnBuildLandscapePanel: React.FC<{
       </div>
 
       {/* 5 Artifacts */}
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-1.5">
+      <div className="relative z-10 flex flex-1 flex-col gap-1.5">
         {build.artifacts.length === 0 ? (
           <EmptyArtifactsBox />
         ) : (
@@ -1006,7 +1016,7 @@ const TalentPill: React.FC<{
       </div>
       <div className="min-w-0 flex-1">
         <div
-          className={`truncate font-semibold leading-tight text-[#f3ece0] light:text-[#2d3345] ${
+          className={`font-semibold leading-tight text-[#f3ece0] light:text-[#2d3345] ${
             compact ? 'text-[10px]' : 'text-[11px]'
           }`}
         >
@@ -1014,7 +1024,7 @@ const TalentPill: React.FC<{
         </div>
         {label && (
           <div
-            className={`mt-0.5 truncate font-medium leading-tight text-[#a8a095] light:text-[#6b6459] ${
+            className={`mt-0.5 font-medium leading-tight text-[#a8a095] light:text-[#6b6459] ${
               compact ? 'text-[9px]' : 'text-[10px]'
             }`}
           >
@@ -1123,7 +1133,7 @@ const WeaponCard: React.FC<{
           </span>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-bold text-[#f3ece0] light:text-[#2d3345]">
+          <div className="text-sm font-bold leading-snug text-[#f3ece0] light:text-[#2d3345]">
             {build.weapon.name}
           </div>
           <div className="text-[11px] text-[#a8a095] tabular-nums light:text-[#6b6459]">
@@ -1163,13 +1173,13 @@ const SetBonusesCard: React.FC<{
         {build.setBonuses.map((bonus) => (
           <div
             key={bonus.name}
-            className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800"
+            className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold leading-snug text-emerald-300 light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800"
           >
-            <span className="flex items-center gap-1.5 truncate">
+            <span className="flex min-w-0 items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400 light:text-emerald-700" />
-              <span className="truncate">{bonus.name}</span>
+              <span className="min-w-0">{bonus.name}</span>
             </span>
-            <span className="ml-2 shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-emerald-200 light:bg-emerald-100 light:text-emerald-800">
+            <span className="shrink-0 whitespace-nowrap rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-emerald-200 light:bg-emerald-100 light:text-emerald-800">
               {bonus.activePieces}pc
             </span>
           </div>
@@ -1229,7 +1239,7 @@ const CompactStatsGrid: React.FC<{
           className={`flex items-center justify-between rounded-lg bg-[#d3bc8e]/[0.05] light:bg-[#f3eee4]/90 light:ring-1 light:ring-[#a6844a]/18 ${dense ? 'px-2 py-1' : 'px-2.5 py-1.5'
             }`}
         >
-          <span className="truncate text-[10px] font-medium text-[#a8a095] light:text-[#6b6459]">
+          <span className="text-[10px] font-medium leading-tight text-[#a8a095] light:text-[#6b6459]">
             {r.label}
           </span>
           <span
@@ -1281,9 +1291,9 @@ const ArtifactRowCard: React.FC<{
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between">
+          <div className="flex items-start justify-between gap-2">
             <span
-              className={`mr-3 truncate font-semibold leading-tight text-[#ece5d8] light:text-[#2d3345] ${
+              className={`min-w-0 font-semibold leading-tight text-[#ece5d8] light:text-[#2d3345] ${
                 isCompact ? 'text-[10px]' : 'text-[10.5px]'
               }`}
             >
@@ -1301,9 +1311,9 @@ const ArtifactRowCard: React.FC<{
             </div>
           </div>
 
-          <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
+          <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
             <span
-              className={`truncate font-medium leading-tight text-[#a8a095] light:text-[#6b6459] ${
+              className={`font-medium leading-tight text-[#a8a095] light:text-[#6b6459] ${
                 isCompact ? 'text-[8.5px]' : 'text-[9.5px]'
               }`}
             >
@@ -1320,7 +1330,7 @@ const ArtifactRowCard: React.FC<{
 
           <div className="mt-0.5 flex items-baseline justify-between gap-2">
             <span
-              className={`truncate font-semibold text-[#ded5c4] light:text-[#3d362c] ${isCompact ? 'text-[11px]' : 'text-xs'
+              className={`font-semibold leading-tight text-[#ded5c4] light:text-[#3d362c] ${isCompact ? 'text-[11px]' : 'text-xs'
                 }`}
             >
               {artifact.mainLabel}
@@ -1355,7 +1365,7 @@ const ArtifactRowCard: React.FC<{
               }`}
             >
               <span
-                className={`shrink-0 truncate font-medium ${
+                className={`shrink-0 whitespace-nowrap font-medium ${
                   isCompact ? 'min-w-[22px]' : 'min-w-[26px]'
                 } ${
                   isHighlighted ? 'text-[#f3e6cc] light:text-[#6e4c14]' : 'text-[#cbc3b4] light:text-[#5c5549]'
